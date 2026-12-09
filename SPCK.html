@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ember &amp; Bean — Coffee Roasters</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f0e6;
+      --surface: #fcf9f4;
+      --tint: #ede4d5;
+      --ink: #2b211b;
+      --muted: #6e5e53;
+      --accent: #a65836;
+      --accent-hover: #8b4628;
+      --sage: #526b49;
+      --line: rgba(43, 33, 27, 0.11);
+      --line-strong: rgba(43, 33, 27, 0.22);
+      --shadow-soft: 0 10px 28px rgba(43, 33, 27, 0.06);
+      --shadow-hover: 0 16px 34px rgba(43, 33, 27, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    .serif {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.015em;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      background: rgba(246, 240, 230, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.85rem;
+    }
+
+    .nav-links a {
+      font-size: 0.94rem;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.18s;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .btn-soft {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 0.48rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, transform 0.18s;
+    }
+
+    .btn-soft:hover {
+      background: var(--tint);
+      border-color: var(--ink);
+    }
+
+    .bag-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.35rem;
+      height: 1.35rem;
+      padding: 0 0.35rem;
+      margin-left: 0.35rem;
+      border-radius: 6px;
+      background: var(--tint);
+      color: var(--accent);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+    }
+
+    .btn-warm {
+      background: var(--ink);
+      color: var(--surface);
+      border: 1px solid var(--ink);
+      border-radius: 10px;
+      padding: 0.78rem 1.5rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, transform 0.18s;
+    }
+
+    .btn-warm:hover:not(:disabled) {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    .btn-warm:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .hero {
+      padding: 3.5rem 0 4.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    .kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 5.4vw, 4.7rem);
+      line-height: 1.03;
+      margin: 0 0 1.35rem;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-lede {
+      font-size: 1.06rem;
+      color: var(--muted);
+      max-width: 33rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 2.5rem;
+      padding: 1.15rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .hero-details dt {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-bottom: 0.15rem;
+    }
+
+    .hero-details dd {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .hero-frame {
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-frame img {
+      width: 100%;
+      aspect-ratio: 4 / 4.3;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .hero-caption {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.85rem 0.5rem 0.25rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .section {
+      padding: 4.5rem 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-head h2 {
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      margin: 0;
+      line-height: 1.08;
+    }
+
+    .section-note {
+      max-width: 28rem;
+      font-size: 0.96rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .filters button {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.5rem 1.05rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+
+    .filters button:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .filters button[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .item:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .item-img {
+      padding: 10px 10px 0;
+    }
+
+    .item-img-wrap {
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--tint);
+    }
+
+    .item-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .item:hover .item-img img {
+      transform: scale(1.04);
+    }
+
+    .item-body {
+      padding: 1.15rem 1.25rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .item h3 {
+      font-size: 1.28rem;
+      margin: 0;
+    }
+
+    .price {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .item-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: #f3e4d8;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.55rem;
+    }
+
+    .item p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+      flex: 1;
+    }
+
+    .btn-add {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+
+    .btn-add:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .btn-add.done {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--surface);
+    }
+
+    .roastery-section {
+      background: var(--tint);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .notes-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.75rem;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 1.1rem 1.15rem;
+    }
+
+    .note-card strong {
+      display: block;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+    }
+
+    .note-card span {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: block;
+    }
+
+    .photo-card {
+      background: var(--surface);
+      padding: 10px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .hours {
+      list-style: none;
+      padding: 0;
+      margin: 1.75rem 0 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .hours li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.94rem;
+    }
+
+    .hours li:last-child {
+      border-bottom: 0;
+    }
+
+    .hours li span:last-child {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .news-wrap {
+      padding: 1rem 0 5rem;
+    }
+
+    .news-card {
+      background: #362821;
+      color: var(--bg);
+      border-radius: 22px;
+      padding: 3rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .news-card p {
+      color: rgba(246, 240, 230, 0.78);
+    }
+
+    .news-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      max-width: 30rem;
+    }
+
+    .news-form input {
+      flex: 1 1 14rem;
+      background: rgba(252, 249, 244, 0.1);
+      border: 1px solid rgba(246, 240, 230, 0.25);
+      border-radius: 10px;
+      color: var(--surface);
+      padding: 0.75rem 1rem;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .news-form input:focus {
+      border-color: #d9a788;
+    }
+
+    .news-form input::placeholder {
+      color: rgba(246, 240, 230, 0.5);
+    }
+
+    .news-form button {
+      background: var(--bg);
+      color: var(--ink);
+      border: 0;
+      border-radius: 10px;
+      padding: 0.75rem 1.35rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .news-form button:hover {
+      background: var(--accent);
+      color: var(--surface);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 3rem 0;
+      font-size: 0.92rem;
+    }
+
+    .foot-h {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    footer a {
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    .offcanvas {
+      background: var(--bg);
+      border-left: 1px solid var(--line);
+      --bs-offcanvas-width: 420px;
+    }
+
+    .offcanvas-header {
+      border-bottom: 1px solid var(--line);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .cart-user-bar {
+      padding: 0.7rem 1.5rem;
+      background: var(--tint);
+      border-bottom: 1px solid var(--line);
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-user-bar button {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cart-user-bar button:hover {
+      text-decoration: underline;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cart-row h4 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.12rem;
+      margin: 0;
+    }
+
+    .cart-row small {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .qty {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+
+    .qty button {
+      width: 1.8rem;
+      height: 1.8rem;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .qty button:hover {
+      background: var(--tint);
+    }
+
+    .qty span {
+      min-width: 1.75rem;
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.84rem;
+    }
+
+    .line-total {
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+    }
+
+    .link-remove {
+      background: none;
+      border: 0;
+      color: var(--accent);
+      font-size: 0.8rem;
+      padding: 0;
+      margin-top: 0.45rem;
+      cursor: pointer;
+    }
+
+    .link-remove:hover {
+      text-decoration: underline;
+    }
+
+    .cart-empty {
+      padding: 3rem 0.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cart-total span:first-child {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .cart-total span:last-child {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 500;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(43, 33, 27, 0.18);
+    }
+
+    .modal-header {
+      border-bottom: 1px solid var(--line);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      padding: 0.45rem;
+      margin: 1.25rem 1.5rem 0;
+      background: var(--tint);
+      border-radius: 12px;
+    }
+
+    .auth-tabs button {
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 0.55rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .auth-tabs button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(43, 33, 27, 0.08);
+    }
+
+    .field {
+      margin-bottom: 0.95rem;
+    }
+
+    .field.hidden {
+      display: none;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 0.68rem 0.85rem;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.18s, background 0.18s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .field input.invalid {
+      border-color: var(--accent);
+      background: #fdf4f0;
+    }
+
+    .field-err {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 0.28rem;
+      min-height: 1.05rem;
+    }
+
+    .form-banner {
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .form-banner.show {
+      display: block;
+    }
+
+    .form-banner.error {
+      background: #f7e6df;
+      color: var(--accent-hover);
+      border: 1px solid rgba(166, 88, 54, 0.3);
+    }
+
+    .form-banner.info {
+      background: var(--tint);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .order-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.75rem;
+      background: var(--bg);
+    }
+
+    .order-card-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .order-items-list {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    @media (max-width: 991px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .menu-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 575px) {
+      .menu-grid,
+      .notes-list,
+      .hero-details {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .news-card {
+        padding: 2rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">Ember &amp; Bean</a>
+
+      <div class="nav-links">
+        <a href="#menu">Menu</a>
+        <a href="#roastery">Roastery</a>
+        <a href="#visit">Visit</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn-soft" type="button" id="authNavBtn">Sign in</button>
+        <button class="btn-soft" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartPanel"
+          aria-controls="cartPanel">
+          Bag <span class="bag-pill" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">Now pouring &middot; Ethiopia Guji, washed</div>
+          <h1>Slow coffee, <em>roasted</em> in the back room.</h1>
+          <p class="hero-lede">Small 12kg batches roasted every Tuesday and Friday. Direct trade from three partner
+            farms, weighed to the gram on the bar, with warm pastries out of the oven before 7am.</p>
+          <a href="#menu" class="btn-warm">See today's menu</a>
+
+          <dl class="hero-details">
+            <div>
+              <dt>Roast days</dt>
+              <dd>Tue &amp; Fri</dd>
+            </div>
+            <div>
+              <dt>Pickup time</dt>
+              <dd>~8 minutes</dd>
+            </div>
+            <div>
+              <dt>Open daily</dt>
+              <dd>7am &ndash; 6pm</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-frame">
+          <img alt="Freshly roasted coffee beans and pour over bar"
+            src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1600&q=80">
+          <div class="hero-caption">
+            <span>14 Alder Lane, Old Town</span>
+            <span>Bring your own cup &middot; 50c off</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="menu">
+      <div class="container">
+        <div class="section-head">
+          <h2>Today at the bar</h2>
+          <p class="section-note">Espresso, filter, cold drinks, morning pastries, and 250g bags. Everything is made to
+            order.</p>
+        </div>
+
+        <div class="filters" id="filters" role="group" aria-label="Filter menu by category"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
+    </section>
+
+    <section class="section roastery-section" id="roastery">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <div class="kicker">Our roastery</div>
+            <h2 class="mb-3">Roasted light, poured slow.</h2>
+            <p class="text-secondary">We buy directly from three farms in Ethiopia, Colombia, and Kenya, paying above
+              fair-trade minimums for the cleanest lots of each harvest. Beans rest five days before hitting the hopper
+              so the espresso settles.</p>
+
+            <div class="notes-list">
+              <div class="note-card">
+                <strong>Direct lots</strong>
+                <span>Seasonal harvests from Guji, Huila, and Nyeri.</span>
+              </div>
+              <div class="note-card">
+                <strong>12kg batches</strong>
+                <span>Roasted light to medium and cupped by the bar team.</span>
+              </div>
+              <div class="note-card">
+                <strong>Balanced water</strong>
+                <span>Filtered to a fixed mineral profile for clean cups.</span>
+              </div>
+              <div class="note-card">
+                <strong>6am bakery</strong>
+                <span>Croissants, buns, and loaves baked beside the roaster.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="photo-card">
+              <img alt="Barista pouring hot water over coffee grounds" loading="lazy"
+                src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="visit">
+      <div class="container">
+        <div class="row g-5 align-items-center">
+          <div class="col-lg-5">
+            <div class="kicker">Come sit a while</div>
+            <h2 class="mb-3">14 Alder Lane, Old Town</h2>
+            <p class="text-secondary">Twelve seats inside, a sunny bench outside, and a dog bowl by the door. Order
+              online to pick up at the end of the bar.</p>
+            <ul class="hours">
+              <li><span>Monday &ndash; Friday</span><span>7:00am &ndash; 6:00pm</span></li>
+              <li><span>Saturday</span><span>8:00am &ndash; 6:00pm</span></li>
+              <li><span>Sunday</span><span>8:00am &ndash; 4:00pm</span></li>
+            </ul>
+          </div>
+          <div class="col-lg-7">
+            <div class="photo-card">
+              <img alt="Bright cafe interior with wooden tables" loading="lazy"
+                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1400&q=80">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="news-wrap" id="news">
+      <div class="container">
+        <div class="news-card">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+              <h2 class="mb-2">New roasts, first.</h2>
+              <p class="mb-0">One short note when a fresh harvest lands. No weekly clutter.</p>
+            </div>
+            <div class="col-lg-6">
+              <form class="news-form ms-lg-auto" id="newsForm">
+                <input id="newsEmail" type="email" required placeholder="you@example.com" aria-label="Email address">
+                <button type="submit">Join list</button>
+              </form>
+              <p class="small mt-2 mb-0 text-lg-end" id="newsMsg" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-5">
+          <div class="brand mb-2">Ember &amp; Bean</div>
+          <p class="text-secondary mb-0">Small-batch coffee roasters. Bar, bakery, and bean shop under one roof.</p>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="foot-h">Explore</div>
+          <a href="#menu">Menu</a>
+          <a href="#roastery">Roastery</a>
+          <a href="#visit">Visit</a>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="foot-h">Contact</div>
+          <a href="mailto:hello@emberandbean.example">hello@emberandbean.example</a>
+          <span class="text-secondary">14 Alder Lane, Old Town</span>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between pt-4 mt-4 border-top small text-secondary">
+        <span>&copy; Quang Anh</span>
+        <span>Ember &amp; Bean Roasters</span>
+      </div>
+    </div>
+  </footer>
+
+  <aside class="offcanvas offcanvas-end" tabindex="-1" id="cartPanel" aria-labelledby="cartTitle">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h4 serif mb-0" id="cartTitle">Your bag</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close bag"></button>
+    </div>
+    <div class="cart-user-bar" id="cartUserBar"></div>
+    <div class="offcanvas-body d-flex flex-column px-4">
+      <div id="cartList" class="flex-grow-1"></div>
+      <div class="pt-3 border-top">
+        <div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+        <button class="btn-warm w-100" id="checkoutBtn" type="button" disabled>Place order</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="h4 serif mb-0" id="authModalTitle">Welcome back</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tabSignIn" class="active">Sign in</button>
+          <button type="button" id="tabSignUp">Create account</button>
+        </div>
+
+        <div class="modal-body p-4">
+          <div class="form-banner" id="authBanner"></div>
+
+          <form id="authForm" novalidate>
+            <div class="field">
+              <label for="authUsername" id="authUsernameLabel">Username or email</label>
+              <input type="text" id="authUsername" autocomplete="username">
+              <span class="field-err" id="errUsername"></span>
+            </div>
+
+            <div class="field hidden" id="emailField">
+              <label for="authEmail">Email address</label>
+              <input type="email" id="authEmail" autocomplete="email">
+              <span class="field-err" id="errEmail"></span>
+            </div>
+
+            <div class="field">
+              <label for="authPassword">Password</label>
+              <input type="password" id="authPassword" autocomplete="current-password">
+              <span class="field-err" id="errPassword"></span>
+            </div>
+
+            <div class="field hidden" id="verifyField">
+              <label for="authVerify">Confirm password</label>
+              <input type="password" id="authVerify" autocomplete="new-password">
+              <span class="field-err" id="errVerify"></span>
+            </div>
+
+            <button type="submit" class="btn-warm w-100 mt-2" id="authSubmitBtn">Sign in</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="accountModal" tabindex="-1" aria-labelledby="accountModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="h4 serif mb-0" id="accountModalTitle">Your account</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+            <div>
+              <div class="fw-semibold" id="acctName"></div>
+              <div class="small text-secondary" id="acctEmail"></div>
+            </div>
+            <button type="button" class="btn-soft" id="signOutBtn">Sign out</button>
+          </div>
+
+          <div class="foot-h mb-3">Past orders</div>
+          <div id="orderHistoryList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content p-4">
+        <div class="kicker mb-2">Order confirmed</div>
+        <h2 class="h3 serif mb-2" id="successTitle">We're on it</h2>
+        <p class="mono small mb-2" id="successMsg"></p>
+        <p class="text-secondary mb-4" id="successPickup"></p>
+        <button class="btn-warm" data-bs-dismiss="modal" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=80`;
+    const MENU = [
+      { id: 'esp', cat: 'Espresso', name: 'Espresso', price: 3.00, desc: 'Double shot, dark chocolate and toasted hazelnut.', img: U('photo-1514432324607-a09d9b4aefdd') },
+      { id: 'cor', cat: 'Espresso', name: 'Cortado', price: 4.00, desc: 'Equal parts espresso and warm milk. Small and strong.', img: U('photo-1509042239860-f550ce710b93') },
+      { id: 'fw', cat: 'Espresso', name: 'Flat White', price: 4.50, desc: 'Silky microfoam over a ristretto double.', img: U('photo-1461023058943-07fcbe16d735') },
+      { id: 'eth', cat: 'Pour Over', name: 'Ethiopia Guji', price: 5.50, desc: 'Blueberry, jasmine and a clean, tea-like finish.', img: U('photo-1495474472287-4d71bcdd2085') },
+      { id: 'col', cat: 'Pour Over', name: 'Colombia Huila', price: 5.25, desc: 'Red apple, panela sweetness, soft acidity.', img: U('photo-1511920170033-f8396924c348') },
+      { id: 'ken', cat: 'Pour Over', name: 'Kenya Nyeri', price: 5.75, desc: 'Blackcurrant and grapefruit with a juicy body.', img: U('photo-1559056199-641a0ac8b55e') },
+      { id: 'cro', cat: 'Pastries', name: 'Butter Croissant', price: 3.75, desc: 'Laminated over three days, baked at 6am.', img: U('photo-1555507036-ab1f4038808a') },
+      { id: 'car', cat: 'Pastries', name: 'Cardamom Bun', price: 4.25, desc: 'Soft, spiced and glazed with brown sugar.', img: U('photo-1509365465985-25d11c17e812') },
+      { id: 'alm', cat: 'Pastries', name: 'Almond Tart', price: 4.50, desc: 'Frangipane in a crisp shortcrust shell.', img: U('photo-1488477181946-6428a0291777') },
+      { id: 'cap', cat: 'Espresso', name: 'Cappuccino', price: 4.25, desc: 'Thick, glossy foam and a caramel-sweet double shot.', img: U('photo-1572442388796-11668a67e53d') },
+      { id: 'moc', cat: 'Espresso', name: 'Mocha', price: 5.00, desc: 'Espresso and steamed milk with melted 70% dark chocolate.', img: U('photo-1578314675249-a6910f80cc4e') },
+      { id: 'pdc', cat: 'Pastries', name: 'Pain au Chocolat', price: 4.00, desc: 'Two batons of dark chocolate in flaky butter pastry.', img: U('photo-1530610476181-d83430b64dcd') },
+      { id: 'ban', cat: 'Pastries', name: 'Banana Bread', price: 3.50, desc: 'Toasted walnuts, brown butter and a crackled sugar top.', img: U('photo-1586190848861-99aa4a171e90') },
+      { id: 'cbr', cat: 'Cold', name: 'Cold Brew', price: 4.75, desc: 'Steeped 18 hours. Smooth, low acid, served over ice.', img: U('photo-1517701604599-bb29b565090c') },
+      { id: 'oat', cat: 'Cold', name: 'Iced Oat Latte', price: 5.25, desc: 'Double espresso, oat milk and a touch of vanilla.', img: U('photo-1461023058943-07fcbe16d735') },
+      { id: 'ton', cat: 'Cold', name: 'Espresso Tonic', price: 5.00, desc: 'Espresso over tonic water and orange peel. Crisp and fizzy.', img: U('photo-1497935586351-b67a49e012bf') },
+      { id: 'hb', cat: 'Beans', name: 'House Blend, 250g', price: 16.00, desc: 'Our everyday roast. Cocoa, brown sugar and roasted almond.', img: U('photo-1559496417-e7f25cb247f3') },
+      { id: 'bg', cat: 'Beans', name: 'Ethiopia Guji, 250g', price: 18.00, desc: 'Floral and fruity. Best as filter or a light espresso.', img: U('photo-1504630083234-14187a9df0f5') },
+      { id: 'bh', cat: 'Beans', name: 'Colombia Huila, 250g', price: 17.00, desc: 'Balanced and sweet, a crowd-pleaser in any brewer.', img: U('photo-1611854779393-1b2da9d400fe') }
+    ];
+    const TAGS = { fw: 'Bestseller', eth: 'Staff pick', car: 'Seasonal', cbr: 'New', hb: 'Bestseller' };
+    MENU.forEach(m => m.tag = TAGS[m.id]);
+    const CATEGORIES = ['All', ...new Set(MENU.map(m => m.cat))];
+
+    const $ = s => document.querySelector(s);
+    const find = id => MENU.find(m => m.id === id);
+    const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+
+    const STORAGE = {
+      users: 'ember_users',
+      session: 'ember_session',
+      cart: 'ember_cart',
+      orders: 'ember_orders'
+    };
+
+    function readJSON(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) { }
+    }
+
+    let cart = readJSON(STORAGE.cart, {});
+    let currentUser = readJSON(STORAGE.session, null);
+    let authMode = 'signin';
+    let pendingCheckout = false;
+
+    function getUsers() {
+      return readJSON(STORAGE.users, []);
+    }
+
+    function getOrders() {
+      return readJSON(STORAGE.orders, []);
+    }
+
+    function renderFilters(active = 'All') {
+      $('#filters').innerHTML = CATEGORIES.map(c =>
+        `<button type="button" data-cat="${c}" aria-pressed="${c === active}">${c}</button>`
+      ).join('');
+    }
+
+    function renderMenu(cat = 'All') {
+      const items = cat === 'All' ? MENU : MENU.filter(m => m.cat === cat);
+      $('#menuGrid').innerHTML = items.map(m => `
+        <article class="item">
+          <div class="item-img">
+            <div class="item-img-wrap">
+              <img src="${m.img}" alt="${m.name}" loading="lazy" onerror="this.style.display='none'">
+            </div>
+          </div>
+          <div class="item-body">
+            <div class="item-top">
+              <h3>${m.name}</h3>
+              <span class="price">${money(m.price)}</span>
+            </div>
+            ${m.tag ? `<span class="item-tag">${m.tag}</span>` : ''}
+            <p>${m.desc}</p>
+            <button class="btn-add" type="button" data-add="${m.id}">Add to bag</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderAuthUI() {
+      const navBtn = $('#authNavBtn');
+      const userBar = $('#cartUserBar');
+
+      if (currentUser) {
+        navBtn.textContent = currentUser.username;
+        userBar.innerHTML = `
+          <span>Ordering as <strong>${currentUser.username}</strong></span>
+          <button type="button" id="cartAccountLink">Account</button>
+        `;
+      } else {
+        navBtn.textContent = 'Sign in';
+        userBar.innerHTML = `
+          <span>Guest bag</span>
+          <button type="button" id="cartSignInLink">Sign in to order</button>
+        `;
+      }
+    }
+
+    function renderCart() {
+      const ids = Object.keys(cart).filter(id => find(id));
+      const count = ids.reduce((n, id) => n + cart[id], 0);
+      const total = ids.reduce((sum, id) => sum + find(id).price * cart[id], 0);
+
+      $('#cartList').innerHTML = ids.length ? ids.map(id => {
+        const m = find(id);
+        const q = cart[id];
+        return `
+          <div class="cart-row">
+            <div>
+              <h4>${m.name}</h4>
+              <small>${money(m.price)} each</small>
+              <div class="qty">
+                <button type="button" data-dec="${id}" aria-label="Remove one ${m.name}">-</button>
+                <span>${q}</span>
+                <button type="button" data-inc="${id}" aria-label="Add one ${m.name}">+</button>
+              </div>
+            </div>
+            <div class="line-total">
+              ${money(m.price * q)}<br>
+              <button class="link-remove" type="button" data-remove="${id}">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="cart-empty">Your bag is empty.<br>Pick something from the bar to start an order.</div>`;
+
+      $('#cartTotal').textContent = money(total);
+      $('#cartCount').textContent = count;
+      $('#checkoutBtn').disabled = ids.length === 0;
+      writeJSON(STORAGE.cart, cart);
+    }
+
+    function setBanner(text, type) {
+      const el = $('#authBanner');
+      if (!text) {
+        el.className = 'form-banner';
+        el.textContent = '';
+        return;
+      }
+      el.className = `form-banner show ${type}`;
+      el.textContent = text;
+    }
+
+    function setFieldErr(inputId, errId, msg) {
+      const input = $(inputId);
+      const err = $(errId);
+      err.textContent = msg;
+      input.classList.toggle('invalid', Boolean(msg));
+    }
+
+    function clearAuthErrors() {
+      setFieldErr('#authUsername', '#errUsername', '');
+      setFieldErr('#authEmail', '#errEmail', '');
+      setFieldErr('#authPassword', '#errPassword', '');
+      setFieldErr('#authVerify', '#errVerify', '');
+      setBanner('', '');
+    }
+
+    function setAuthMode(mode, infoMsg = '') {
+      authMode = mode;
+      const isSignIn = mode === 'signin';
+
+      $('#authModalTitle').textContent = isSignIn ? 'Welcome back' : 'Create your account';
+      $('#tabSignIn').classList.toggle('active', isSignIn);
+      $('#tabSignUp').classList.toggle('active', !isSignIn);
+      $('#emailField').classList.toggle('hidden', isSignIn);
+      $('#verifyField').classList.toggle('hidden', isSignIn);
+      $('#authUsernameLabel').textContent = isSignIn ? 'Username or email' : 'Username (6-18 chars)';
+      $('#authSubmitBtn').textContent = isSignIn ? 'Sign in' : 'Create account';
+
+      $('#authForm').reset();
+      clearAuthErrors();
+      if (infoMsg) setBanner(infoMsg, 'info');
+    }
+
+    function openAuthModal(mode = 'signin', infoMsg = '') {
+      setAuthMode(mode, infoMsg);
+      bootstrap.Modal.getOrCreateInstance('#authModal').show();
+    }
+
+    function renderAccountModal() {
+      if (!currentUser) return;
+      $('#acctName').textContent = currentUser.username;
+      $('#acctEmail').textContent = currentUser.email;
+
+      const userOrders = getOrders()
+        .filter(o => o.username === currentUser.username)
+        .reverse();
+
+      $('#orderHistoryList').innerHTML = userOrders.length ? userOrders.map(o => `
+        <div class="order-card">
+          <div class="order-card-head">
+            <span>${o.id} &middot; ${o.date}</span>
+            <strong>${money(o.total)}</strong>
+          </div>
+          <p class="order-items-list">${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</p>
+        </div>
+      `).join('') : `<p class="text-secondary small mb-0">No orders placed yet.</p>`;
+    }
+
+    function completeCheckout() {
+      const ids = Object.keys(cart).filter(id => find(id));
+      if (!ids.length || !currentUser) return;
+
+      const items = ids.map(id => {
+        const m = find(id);
+        return { id: m.id, name: m.name, price: m.price, qty: cart[id] };
+      });
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const orderNo = 'EB-' + Math.floor(1000 + Math.random() * 9000);
+      const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      const orders = getOrders();
+      orders.push({
+        id: orderNo,
+        username: currentUser.username,
+        date: dateStr,
+        items,
+        total
+      });
+      writeJSON(STORAGE.orders, orders);
+
+      $('#successMsg').textContent = `${orderNo} · Total ${money(total)}`;
+      $('#successPickup').textContent = `We'll call ${currentUser.username} at the bar in about eight minutes.`;
+
+      cart = {};
+      renderCart();
+
+      const panel = $('#cartPanel');
+      const offcanvas = bootstrap.Offcanvas.getInstance(panel);
+      if (offcanvas && panel.classList.contains('show')) {
+        panel.addEventListener('hidden.bs.offcanvas', () => {
+          bootstrap.Modal.getOrCreateInstance('#successModal').show();
+        }, { once: true });
+        offcanvas.hide();
+      } else {
+        bootstrap.Modal.getOrCreateInstance('#successModal').show();
+      }
+    }
+
+    $('#filters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      renderFilters(btn.dataset.cat);
+      renderMenu(btn.dataset.cat);
+    });
+
+    $('#menuGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-add]');
+      if (!btn) return;
+      const id = btn.dataset.add;
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+      btn.textContent = 'Added';
+      btn.classList.add('done');
+      setTimeout(() => {
+        btn.textContent = 'Add to bag';
+        btn.classList.remove('done');
+      }, 750);
+    });
+
+    $('#cartList').addEventListener('click', e => {
+      const t = e.target;
+      if (t.dataset.inc) cart[t.dataset.inc]++;
+      else if (t.dataset.dec) {
+        if (--cart[t.dataset.dec] <= 0) delete cart[t.dataset.dec];
+      } else if (t.dataset.remove) delete cart[t.dataset.remove];
+      else return;
+      renderCart();
+    });
+
+    $('#authNavBtn').addEventListener('click', () => {
+      if (currentUser) {
+        renderAccountModal();
+        bootstrap.Modal.getOrCreateInstance('#accountModal').show();
+      } else {
+        pendingCheckout = false;
+        openAuthModal('signin');
+      }
+    });
+
+    $('#cartUserBar').addEventListener('click', e => {
+      if (e.target.id === 'cartSignInLink') {
+        pendingCheckout = false;
+        const panel = $('#cartPanel');
+        panel.addEventListener('hidden.bs.offcanvas', () => openAuthModal('signin'), { once: true });
+        bootstrap.Offcanvas.getOrCreateInstance(panel).hide();
+      } else if (e.target.id === 'cartAccountLink') {
+        const panel = $('#cartPanel');
+        panel.addEventListener('hidden.bs.offcanvas', () => {
+          renderAccountModal();
+          bootstrap.Modal.getOrCreateInstance('#accountModal').show();
+        }, { once: true });
+        bootstrap.Offcanvas.getOrCreateInstance(panel).hide();
+      }
+    });
+
+    $('#checkoutBtn').addEventListener('click', () => {
+      if (!currentUser) {
+        pendingCheckout = true;
+        const panel = $('#cartPanel');
+        panel.addEventListener('hidden.bs.offcanvas', () => {
+          openAuthModal('signin', 'Sign in or create an account to place your order.');
+        }, { once: true });
+        bootstrap.Offcanvas.getOrCreateInstance(panel).hide();
+        return;
+      }
+      completeCheckout();
+    });
+
+    $('#tabSignIn').addEventListener('click', () => setAuthMode('signin'));
+    $('#tabSignUp').addEventListener('click', () => setAuthMode('signup'));
+
+    $('#authForm').addEventListener('submit', e => {
+      e.preventDefault();
+      clearAuthErrors();
+
+      const username = $('#authUsername').value.trim();
+      const email = $('#authEmail').value.trim().toLowerCase();
+      const password = $('#authPassword').value;
+      const verify = $('#authVerify').value;
+      const users = getUsers();
+
+      let valid = true;
+
+      if (authMode === 'signin') {
+        if (!username) {
+          setFieldErr('#authUsername', '#errUsername', 'Enter your username or email.');
+          valid = false;
+        }
+        if (!password) {
+          setFieldErr('#authPassword', '#errPassword', 'Enter your password.');
+          valid = false;
+        }
+        if (!valid) return;
+
+        const match = users.find(u =>
+          (u.username.toLowerCase() === username.toLowerCase() || u.email === username.toLowerCase()) &&
+          u.password === password
+        );
+
+        if (!match) {
+          setBanner('Invalid username/email or password.', 'error');
+          return;
+        }
+
+        currentUser = { username: match.username, email: match.email };
+        writeJSON(STORAGE.session, currentUser);
+        renderAuthUI();
+
+        const modalEl = $('#authModal');
+        const shouldCheckout = pendingCheckout;
+        pendingCheckout = false;
+
+        modalEl.addEventListener('hidden.bs.modal', () => {
+          if (shouldCheckout) completeCheckout();
+        }, { once: true });
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      } else {
+        if (username.length < 6 || username.length > 18) {
+          setFieldErr('#authUsername', '#errUsername', 'Username must be 6 to 18 characters.');
+          valid = false;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          setFieldErr('#authEmail', '#errEmail', 'Enter a valid email address.');
+          valid = false;
+        }
+
+        if (password.length < 8 || password.length > 20) {
+          setFieldErr('#authPassword', '#errPassword', 'Password must be 8 to 20 characters.');
+          valid = false;
+        }
+
+        if (!verify || verify !== password) {
+          setFieldErr('#authVerify', '#errVerify', 'Passwords do not match.');
+          valid = false;
+        }
+
+        if (!valid) return;
+
+        const exists = users.find(u =>
+          u.username.toLowerCase() === username.toLowerCase() || u.email === email
+        );
+
+        if (exists) {
+          setBanner('An account with that username or email already exists.', 'error');
+          return;
+        }
+
+        users.push({ username, email, password });
+        writeJSON(STORAGE.users, users);
+
+        currentUser = { username, email };
+        writeJSON(STORAGE.session, currentUser);
+        renderAuthUI();
+
+        const modalEl = $('#authModal');
+        const shouldCheckout = pendingCheckout;
+        pendingCheckout = false;
+
+        modalEl.addEventListener('hidden.bs.modal', () => {
+          if (shouldCheckout) completeCheckout();
+        }, { once: true });
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
+    });
+
+    $('#signOutBtn').addEventListener('click', () => {
+      currentUser = null;
+      localStorage.removeItem(STORAGE.session);
+      renderAuthUI();
+      bootstrap.Modal.getOrCreateInstance('#accountModal').hide();
+    });
+
+    $('#newsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      $('#newsMsg').textContent = `Added ${$('#newsEmail').value} to the roast list.`;
+      e.target.reset();
+    });
+
+    Object.keys(cart).forEach(id => {
+      if (!find(id)) delete cart[id];
+    });
+
+    renderFilters();
+    renderMenu();
+    renderAuthUI();
+    renderCart();
+  </script>
+</body>
+
+</html>
