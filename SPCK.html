@@ -1787,7 +1787,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    // --- Menu Data (19 items with explicit category field) ---
     const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=80`;
     const MENU = [
       { id: 'esp', category: 'Espresso', name: 'Espresso', price: 3.00, desc: 'Double shot, dark chocolate and toasted hazelnut.', img: U('photo-1514432324607-a09d9b4aefdd') },
@@ -1825,7 +1824,6 @@
       "'": '&#39;'
     }[c]));
 
-    // --- Encrypted localStorage & SHA-256 Password Hashing ---
     const STORAGE = {
       users: 'ember_users',
       session: 'ember_session',
@@ -1858,7 +1856,6 @@
           .map(b => b.toString(16).padStart(2, '0'))
           .join('');
       }
-      // Fallback if opened directly via file:// instead of Live Server
       let hash = 5381;
       for (let i = 0; i < password.length; i++) {
         hash = ((hash * 33) ^ password.charCodeAt(i)) >>> 0;
@@ -1886,7 +1883,6 @@
       } catch (e) { }
     }
 
-    // --- Dark Mode (saved in localStorage) ---
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -1910,7 +1906,6 @@
       applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
-    // --- App State ---
     let cart = readJSON(STORAGE.cart, {});
     let currentUser = readJSON(STORAGE.session, null);
     let authMode = 'signin';
@@ -1921,7 +1916,6 @@
     const getUsers = () => readJSON(STORAGE.users, []);
     const getOrders = () => readJSON(STORAGE.orders, []);
 
-    // --- Menu Rendering & Filtering ---
     function renderFilters(active = activeCategory) {
       activeCategory = active;
       $('#filters').innerHTML = CATEGORIES.map(c =>
@@ -1971,7 +1965,6 @@
       `).join('');
     }
 
-    // --- Auth & Cart UI ---
     function renderAuthUI() {
       const navBtn = $('#authNavBtn');
       const userBar = $('#cartUserBar');
@@ -2139,7 +2132,6 @@
       }
     }
 
-    // --- Core Event Listeners ---
     $('#filters').addEventListener('click', e => {
       const btn = e.target.closest('[data-cat]');
       if (!btn) return;
@@ -2334,7 +2326,6 @@
       e.target.reset();
     });
 
-    // --- Hanoi Weather (Open-Meteo) & Vietnam Time (TimeAPI.io) ---
     const WEATHER_CODES = {
       0: 'Clear sky',
       1: 'Mainly clear',
@@ -2388,7 +2379,6 @@
           if (!Number.isNaN(apiTime)) timeOffset = apiTime - Date.now();
         }
       } catch (err) {
-        // Silently fall back to device clock formatted in Asia/Ho_Chi_Minh
       }
 
       const tick = () => {
@@ -2450,7 +2440,6 @@
       }
     }
 
-    // --- Built-in Ember Barista AI Chatbot (Cloudflare Worker Proxy + Offline Fallback) ---
     const PROXY_URL = 'https://ember-chat.tranquanh2410.workers.dev';
 
     const chatFab = $('#chatFab');
@@ -2640,7 +2629,6 @@ If the user wants to add an item to their bag, remind them they can also type "a
       return data.reply;
     }
 
-    // Graceful offline fallback if network/proxy is unreachable
     function replyOffline(raw) {
       const q = raw.toLowerCase().trim();
       const matchedItem = findBestMenuItem(q);
@@ -2743,7 +2731,6 @@ If the user wants to add an item to their bag, remind them they can also type "a
       addChatMessage('user', text);
       chatInput.value = '';
 
-      // Instant cart action works without waiting on the network
       const q = text.toLowerCase();
       const matchedItem = findBestMenuItem(q);
       const wantsOrder = /\b(add|order|buy|get me|i want|give me|thêm|mua|đặt)\b/.test(q);
@@ -2825,7 +2812,6 @@ If the user wants to add an item to their bag, remind them they can also type "a
       }
     });
 
-    // --- Boot ---
     Object.keys(cart).forEach(id => {
       if (!find(id)) delete cart[id];
     });
