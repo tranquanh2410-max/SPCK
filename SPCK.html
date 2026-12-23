@@ -872,6 +872,7 @@
     }
 
     @media (max-width: 575px) {
+
       .menu-grid,
       .notes-list,
       .hero-details {
@@ -885,6 +886,77 @@
       .news-card {
         padding: 2rem 1.5rem;
       }
+    }
+
+    .live-bar {
+      margin-top: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem 1.25rem;
+    }
+
+    .live-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .live-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .live-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .live-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      background: var(--tint);
+      color: var(--ink);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.open .status-dot {
+      background: var(--sage);
+    }
+
+    .status-pill.closed .status-dot {
+      background: var(--accent);
+    }
+
+    .weather-tip {
+      width: 100%;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.84rem;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -934,13 +1006,35 @@
               <dd>7am &ndash; 6pm</dd>
             </div>
           </dl>
+          <div class="live-bar" aria-live="polite">
+            <div class="live-group">
+              <span class="live-label">Hanoi, Vietnam</span>
+              <span class="live-value" id="vnTime">--:--:--</span>
+              <span class="live-sub" id="vnDate">Loading date...</span>
+            </div>
+
+            <div class="live-group">
+              <span class="live-label">Current weather</span>
+              <span class="live-value" id="hnTemp">--°C</span>
+              <span class="live-sub" id="hnDesc">Checking sky...</span>
+            </div>
+
+            <span class="status-pill" id="shopStatus">
+              <span class="status-dot"></span>
+              <span>Checking hours</span>
+            </span>
+
+            <div class="weather-tip" id="weatherTip">
+              Fetching today's Hanoi forecast...
+            </div>
+          </div>
         </div>
 
         <div class="hero-frame">
           <img alt="Freshly roasted coffee beans and pour over bar"
             src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1600&q=80">
           <div class="hero-caption">
-            <span>14 Alder Lane, Old Town</span>
+            <span>Address</span>
             <span>Bring your own cup &middot; 50c off</span>
           </div>
         </div>
@@ -1210,10 +1304,47 @@
       orders: 'ember_orders'
     };
 
+    const SECRET = 'EmberBean#2026!';
+
+    function encryptText(str) {
+      const bytes = new TextEncoder().encode(str);
+      const key = new TextEncoder().encode(SECRET);
+      const out = bytes.map((b, i) => b ^ key[i % key.length]);
+      return btoa(String.fromCharCode(...out));
+    }
+
+    function decryptText(encoded) {
+      const bin = atob(encoded);
+      const key = new TextEncoder().encode(SECRET);
+      const bytes = Uint8Array.from(bin, (c, i) => c.charCodeAt(0) ^ key[i % key.length]);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function hashPassword(password) {
+      if (window.crypto && crypto.subtle) {
+        const data = new TextEncoder().encode(password + SECRET);
+        const hashBuf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuf))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+      // Fallback if opened directly via file:// instead of Live Server
+      let hash = 5381;
+      for (let i = 0; i < password.length; i++) {
+        hash = ((hash * 33) ^ password.charCodeAt(i)) >>> 0;
+      }
+      return 'fallback_' + hash.toString(16);
+    }
+
     function readJSON(key, fallback) {
       try {
         const val = localStorage.getItem(key);
-        return val ? JSON.parse(val) : fallback;
+        if (!val) return fallback;
+        try {
+          return JSON.parse(decryptText(val));
+        } catch {
+          return JSON.parse(val);
+        }
       } catch (e) {
         return fallback;
       }
@@ -1221,7 +1352,7 @@
 
     function writeJSON(key, value) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(key, encryptText(JSON.stringify(value)));
       } catch (e) { }
     }
 
@@ -1499,7 +1630,7 @@
     $('#tabSignIn').addEventListener('click', () => setAuthMode('signin'));
     $('#tabSignUp').addEventListener('click', () => setAuthMode('signup'));
 
-    $('#authForm').addEventListener('submit', e => {
+    $('#authForm').addEventListener('submit', async e => {
       e.preventDefault();
       clearAuthErrors();
 
@@ -1522,9 +1653,10 @@
         }
         if (!valid) return;
 
+        const hashedPassword = await hashPassword(password);
         const match = users.find(u =>
           (u.username.toLowerCase() === username.toLowerCase() || u.email === username.toLowerCase()) &&
-          u.password === password
+          u.password === hashedPassword
         );
 
         if (!match) {
@@ -1577,7 +1709,8 @@
           return;
         }
 
-        users.push({ username, email, password });
+        const hashedPassword = await hashPassword(password);
+        users.push({ username, email, password: hashedPassword });
         writeJSON(STORAGE.users, users);
 
         currentUser = { username, email };
@@ -1594,6 +1727,7 @@
         bootstrap.Modal.getOrCreateInstance(modalEl).hide();
       }
     });
+
 
     $('#signOutBtn').addEventListener('click', () => {
       currentUser = null;
@@ -1616,6 +1750,126 @@
     renderMenu();
     renderAuthUI();
     renderCart();
+    // --- Hanoi Weather (Open-Meteo) & Vietnam Time (TimeAPI.io) ---
+    const WEATHER_CODES = {
+      0: 'Clear sky',
+      1: 'Mainly clear',
+      2: 'Partly cloudy',
+      3: 'Overcast',
+      45: 'Foggy',
+      48: 'Rime fog',
+      51: 'Light drizzle',
+      53: 'Drizzle',
+      55: 'Heavy drizzle',
+      61: 'Light rain',
+      63: 'Rain',
+      65: 'Heavy rain',
+      80: 'Rain showers',
+      81: 'Moderate showers',
+      82: 'Heavy showers',
+      95: 'Thunderstorm',
+      96: 'Storm with hail',
+      99: 'Heavy storm'
+    };
+
+    function updateShopStatus(vnNow) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        weekday: 'short',
+        hour: 'numeric',
+        hour12: false
+      }).formatToParts(vnNow);
+
+      const day = parts.find(p => p.type === 'weekday').value;
+      const hour = Number(parts.find(p => p.type === 'hour').value);
+
+      let isOpen = false;
+      if (day === 'Sun') isOpen = hour >= 8 && hour < 16;
+      else if (day === 'Sat') isOpen = hour >= 8 && hour < 18;
+      else isOpen = hour >= 7 && hour < 18;
+
+      const pill = $('#shopStatus');
+      pill.className = `status-pill ${isOpen ? 'open' : 'closed'}`;
+      pill.innerHTML = `<span class="status-dot"></span><span>${isOpen ? 'Open now' : 'Closed now'}</span>`;
+    }
+
+    async function initVietnamTime() {
+      let timeOffset = 0;
+
+      try {
+        const res = await fetch('https://timeapi.io/api/time/current/zone?timeZone=Asia/Ho_Chi_Minh');
+        if (res.ok) {
+          const data = await res.json();
+          // Sync offset between API Vietnam time and local device clock
+          const apiTime = new Date(data.dateTime + '+07:00').getTime();
+          timeOffset = apiTime - Date.now();
+        }
+      } catch (err) {
+        // Silently fall back to device clock formatted in Asia/Ho_Chi_Minh
+      }
+
+      const tick = () => {
+        const vnNow = new Date(Date.now() + timeOffset);
+
+        $('#vnTime').textContent = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(vnNow) + ' ICT';
+
+        $('#vnDate').textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        }).format(vnNow);
+
+        updateShopStatus(vnNow);
+      };
+
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    async function initHanoiWeather() {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m,apparent_temperature,weather_code,is_day&timezone=Asia%2FHo_Chi_Minh';
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Weather API error');
+        const { current } = await res.json();
+
+        const temp = Math.round(current.temperature_2m);
+        const feels = Math.round(current.apparent_temperature);
+        const desc = WEATHER_CODES[current.weather_code] || 'Mild weather';
+        const isRain = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(current.weather_code);
+
+        $('#hnTemp').textContent = `${temp}°C`;
+        $('#hnDesc').textContent = `${desc} · Feels ${feels}°C`;
+
+        let tip = 'Great weather for a pour over on the outside bench.';
+        if (isRain) {
+          tip = 'Rainy in Hanoi — warm up inside with a Flat White & Cardamom Bun.';
+        } else if (temp >= 28) {
+          tip = 'Warm day out — cool down with our 18-hour Cold Brew or Espresso Tonic.';
+        } else if (temp <= 18) {
+          tip = 'Chilly Hanoi breeze — a hot Mocha or Cortado hits right now.';
+        } else if (!current.is_day) {
+          tip = 'Evening in Hanoi — grab a 250g bag of beans for tomorrow morning.';
+        }
+        $('#weatherTip').textContent = tip;
+      } catch (err) {
+        $('#hnTemp').textContent = 'N/A';
+        $('#hnDesc').textContent = 'Weather offline';
+        $('#weatherTip').textContent = 'Could not load Hanoi weather right now.';
+      }
+    }
+
+    initVietnamTime();
+    initHanoiWeather();
+    setInterval(initHanoiWeather, 10 * 60 * 1000); // Refresh weather every 10 mins
   </script>
 </body>
 
